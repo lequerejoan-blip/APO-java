@@ -10,5 +10,7 @@ nav button.actif{border-color:var(--bleu);border-bottom-width:4px}
 section{background:var(--carte);border-left:3px solid var(--bleu);padding:4px 16px 16px;margin:16px 0}
 pre,textarea{background:var(--code);color:inherit;font:14px/1.5 ui-monospace,Consolas,monospace;padding:12px;border-radius:6px;overflow-x:auto;white-space:pre-wrap}
 textarea{width:100%;box-sizing:border-box;min-height:150px;border:1px solid var(--trait)}
+.juste,.faux{border-radius:6px}p{white-space:pre-line}summary{cursor:pointer;font-weight:700}
+.coche{background:var(--code);border:2px solid var(--bleu)}
 .choix{display:block;width:100%;text-align:left;margin:6px 0;white-space:pre-wrap}
 .juste{border:2px solid var(--ok)}.faux{border:2px solid var(--non)}

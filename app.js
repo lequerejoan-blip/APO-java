@@ -14,7 +14,23 @@ function question(q) {
   if (q.code) s.append($('pre', q.code));
   const retour = $('div');
   const noter = ok => { faites++; if (ok) points++; score.textContent = `Score : ${points} / ${faites}`; };
-  if (q.choix) {
+  if (q.choix && q.n) {
+    s.append($('p', 'Plusieurs réponses possibles.'));
+    const bs = melanger(q.choix.map((t, i) => ({ t, ok: i < q.n }))).map(c => {
+      const b = $('button', c.t, 'choix');
+      b.onclick = () => b.classList.toggle('coche');
+      return { b, ok: c.ok };
+    });
+    const v = $('button', 'Valider');
+    v.onclick = () => {
+      const bon = bs.every(x => x.b.classList.contains('coche') === x.ok);
+      bs.forEach(x => { x.b.disabled = true; if (x.ok) x.b.classList.add('juste'); else if (x.b.classList.contains('coche')) x.b.classList.add('faux'); });
+      v.remove();
+      retour.append($('p', (bon ? 'Bonne réponse. ' : 'Raté. ') + q.exp));
+      noter(bon);
+    };
+    s.append(...bs.map(x => x.b), v);
+  } else if (q.choix) {
     const boutons = melanger(q.choix.map((texte, i) => ({ texte, ok: i === 0 }))).map(c => {
       const b = $('button', c.texte, 'choix');
       b.onclick = () => {
@@ -50,15 +66,16 @@ function afficher(titre, fiche, questions) {
   contenu.replaceChildren($('h2', titre));
   if (fiche) {
     const d = $('details');
-    d.append($('summary', 'Fiche de cours'), ...fiche.map(([t, x]) => { const s = $('section'); s.append($('h3', t), $('p', x)); return s; }));
+    d.open = !questions.length;
+    d.append($('summary', 'Fiche de cours'), ...fiche.map(([t, x, code]) => { const s = $('section'); s.append($('h3', t), $('p', x)); if (code) s.append($('pre', code)); return s; }));
     contenu.append(d);
   }
-  contenu.append(score, ...questions.map(question));
+  if (questions.length) contenu.append(score, ...questions.map(question));
 }
 
 const onglets = CHAPITRES.map(c => [c.titre, () => afficher(c.titre, c.fiche, c.questions)]);
 onglets.push(['Entraînement', () => {
-  afficher('Entraînement type partiel', null, melanger(CHAPITRES.flatMap(c => c.questions)).slice(0, 10));
+  afficher('QCM blanc (20 questions)', null, melanger(CHAPITRES.flatMap(c => c.questions).filter(q => q.choix)).slice(0, 20));
   const b = $('button', 'Nouveau tirage');
   b.onclick = () => onglets.at(-1)[1]();
   contenu.append(b);
